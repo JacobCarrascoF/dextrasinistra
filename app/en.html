@@ -1492,6 +1492,79 @@ window.DS_BUILD = "14/11/2026 12:00";
    m7♭5 con Do locrio. Todo dentro de 5 trastes; una aproximación puede ir hasta dos cuerdas lejos del objetivo.
    Numeración 4000–6999, compartida por las tres manos. El orden de generación fija los números:
    los contextos y tipos nuevos se añaden SIEMPRE al final de CTX_DEF y de TYPES. */
+/* ======================= v2.11 · RAÍZ =======================
+   Escalas, arpegios, frases y enclosures empiezan y terminan en la raíz (Do; La en las escalas menores, la pentatónica,
+   la escala 3 nps y las frases). Se recorre la posición entera: raíz → nota más aguda → nota más grave → raíz
+   (al revés en «bajada y subida»; las secuencias solo descendentes bajan desde la raíz aguda y resuelven en la grave).
+   La numeración no cambia: qué ejercicios existen se sigue decidiendo con las secuencias originales. */
+const RP = (function(){
+  const pc = m => ((m % 12) + 12) % 12;
+  const up = (a, b) => { const o = []; for(let i = a; i <= b; i++) o.push(i); return o; };
+  const dn = (a, b) => { const o = []; for(let i = a; i >= b; i--) o.push(i); return o; };
+  const grp = k => L => { const o = []; for(let i = 0; i <= L.length - k; i++) for(let j = 0; j < k; j++) o.push(L[i+j]); return o; };
+  const thr = L => { const o = []; for(let i = 0; i <= L.length - 3; i++) o.push(L[i], L[i+2]); return o; };
+  const lin = (...segs) => { const o = []; segs.forEach(sg => sg.forEach(x => { if(o.length && o[o.length-1] === x) return; o.push(x); })); return o; };
+  const seg = (L, f, k, first) => L.length >= k ? f(L) : (first ? L : L.slice(1));
+  const ROOT9 = ["Pentatónica","Menor armónica","Menor melódica","3 notas por cuerda","Frases combinadas"];
+  function order(ms, seq, root){
+    const R = ms.map((m, i) => pc(m) === root ? i : -1).filter(i => i >= 0);
+    if(!R.length) return null;
+    const T = ms.length - 1, r0 = R[0], r1 = R[R.length-1];
+    switch(seq){
+      case "updown": return lin(up(r0,T), dn(T,0), up(0,r0));
+      case "downup": return lin(dn(r1,0), up(0,T), dn(T,r1));
+      case "dn": return lin(dn(r1,0), up(0,r0));
+      case "g3": case "g4": { const k = seq === "g3" ? 3 : 4, g = grp(k); return [...seg(up(r0,T), g, k, true), ...g(dn(T,0)), ...seg(up(0,r0), g, k, false)]; }
+      case "th": return [...seg(up(r0,T), thr, 3, true), ...thr(dn(T,0)), ...seg(up(0,r0), thr, 3, false)];
+      case "d3": case "d4": { const k = seq === "d3" ? 3 : 4, g = grp(k); return [...seg(dn(r1,0), g, k, true), ...seg(up(0,r0), g, k, false)]; }
+      case "dth": return [...seg(dn(r1,0), thr, 3, true), ...seg(up(0,r0), thr, 3, false)];
+    }
+    return null;
+  }
+  const root = cat => ROOT9.includes(cat) ? 9 : 0;
+  const EN = typeof window !== "undefined" && window.DS_LANG === "en";
+  function tip(seq, r){
+    const n = EN ? (r === 9 ? "A" : "C") : (r === 9 ? "La" : "Do");
+    if(["dn","d3","d4","dth"].includes(seq)) return EN ? `Starts on the highest ${n} of the position, goes down to the lowest note and resolves up to the low ${n}, the root.` : `Empieza en el ${n} más agudo de la posición, baja hasta la nota más grave y resuelve subiendo al ${n} grave, la raíz.`;
+    if(seq === "downup") return EN ? `Starts and ends on the high ${n}, the root: down to the lowest note of the position, up to the highest and back to that ${n}.` : `Empieza y termina en el ${n} agudo, la raíz: baja hasta la nota más grave de la posición, sube hasta la más aguda y vuelve a ese ${n}.`;
+    return EN ? `Starts and ends on ${n}, the root: up to the highest note of the position, down to the lowest and back up to ${n}.` : `Empieza y termina en ${n}, la raíz: sube hasta la nota más aguda de la posición, baja hasta la más grave y vuelve a ${n}.`;
+  }
+  /* alturas de las frases de La menor (mismo cálculo que Sinistra) para que Dextra recorra el mismo camino */
+const RUN = {6:[5,7,8,10],5:[5,7,8,10],4:[5,7,9,10],3:[5,7,9,10],2:[5,6,8,10],1:[5,7,8,10]};
+const CT = {6:[5,1],5:[7,3],4:[7,3],3:[5,1],2:[5,1],1:[5,1]};
+/* Escala de La menor natural. Cuando un grupo de 3 o más notas en una cuerda sigue a otro grupo en la cuerda grave
+   de al lado, continúa la escala desde la última nota (antes usaba la caja fija y, al pasar de la cuerda 3 a la 2,
+   afinada a distancia de tercera mayor, repetía nota). */
+const OPEN_P = {6:40,5:45,4:50,3:55,2:59,1:64}, AMIN = [9,11,0,2,4,5,7];
+const nextInScale = p => { let q = p + 1; while(!AMIN.includes(((q % 12) + 12) % 12)) q++; return q; };
+function phraseNotes(strs){
+  const out = []; let i = 0, prevRun = null;
+  while(i < strs.length){
+    let j = i; while(j < strs.length && strs[j] === strs[i]) j++;
+    const s = strs[i], k = j - i;
+    const cont = prevRun && prevRun.s === s + 1 && (k >= 3 || prevRun.k >= 3);
+    if(k === 1){ out.push({s, f:CT[s][0], d:CT[s][1]}); prevRun = null; }
+    else if(cont){
+      let p = OPEN_P[prevRun.s] + out[out.length-1].f; const fr = [];
+      for(let q = 0; q < k; q++){ p = nextInScale(p); fr.push(p - OPEN_P[s]); }
+      const span = fr[fr.length-1] - fr[0];
+      const ds = span <= 3 ? fr.map(f => f - fr[0] + 1) : ({2:[1,4],3:[1,2,4],4:[1,2,3,4]})[k];
+      fr.forEach((f,q) => out.push({s, f, d:ds[q]}));
+      prevRun = {s, k};
+    }
+    else {
+      prevRun = {s, k};
+      const fr = RUN[s].slice(0, k), span = fr[fr.length-1] - fr[0];
+      const ds = span <= 3 ? fr.map(f => f - fr[0] + 1) : ({2:[1,4],3:[1,2,4],4:[1,2,3,4]})[k];
+      fr.forEach((f,q) => out.push({s, f, d:ds[q]}));
+    }
+    i = j;
+  }
+  return out;
+}
+  const phraseM = strs => phraseNotes(strs).map(n => OPEN_P[n.s] + n.f);
+  return {order, root, tip, phraseM};
+})();
 const ENC = (function(){
   const TUNE = {6:40,5:45,4:50,3:55,2:59,1:64};
   const MAJ = [0,2,4,5,7,9,11], DOR = [0,2,3,5,7,9,10], MIX = [0,2,4,5,7,9,10], LOC = [0,1,3,5,6,8,10];
@@ -1558,12 +1631,16 @@ const ENC = (function(){
     }
     return best;
   }
-  function build1(targets, ctx, type, dir, x){
+  function build1(targets, ctx, type, dir, x, full){
     const codes = type.alt || [type.k];
     const need = new Set(codes.flatMap(c => TBY[c].seq));
     const ok = targets.filter(t => [...need].every(r => place(pitch(r, t.m, ctx.sc), t.s, null, x)));
     if(ok.length < 3) return null;
-    const tg = dir === "asc" ? ok : ok.slice().reverse();
+    /* v2.11: de la primera raíz a la última (empieza y termina en Do) */
+    let okr = ok;
+    if(full){ const R = ok.map((t, i) => mod(t.m, 12) === 0 ? i : -1).filter(i => i >= 0);
+      if(R.length >= 2 && R[R.length-1] - R[0] >= 2) okr = ok.slice(R[0], R[R.length-1] + 1); }
+    const tg = dir === "asc" ? okr : okr.slice().reverse();
     const cells = []; let prev = null, last = null;
     for(let i=0;i<tg.length;i++){
       const t = tg[i], tc = TBY[codes[i % codes.length]], cell = [];
@@ -1575,13 +1652,13 @@ const ENC = (function(){
       cell.push({s:t.s, f:t.f, m:t.m, r:"T"}); prev = t.s; last = {s:t.s, f:t.f, m:t.m};
       cells.push(cell);
     }
-    return {cells, skipped: targets.length - ok.length};
+    return {cells, skipped: targets.length - ok.length, trimmed: ok.length - okr.length};
   }
-  function build(targets, ctx, type, dir){
+  function build(targets, ctx, type, dir, full){
     const lo = Math.min(...targets.map(t => t.f)), hi = Math.max(...targets.map(t => t.f));
     let best = null;
     for(let x = hi - 4; x <= lo; x++){
-      const r = build1(targets, ctx, type, dir, x); if(!r) continue;
+      const r = build1(targets, ctx, type, dir, x, full); if(!r) continue;
       const jumps = r.cells.reduce((a,c) => a + c.slice(1).reduce((b,n,i) => b + Math.abs(n.s - c[i].s), 0), 0);
       if(!best || r.cells.length > best.r.cells.length || (r.cells.length === best.r.cells.length && jumps < best.j)) best = {r, j:jumps, x};
     }
@@ -1606,7 +1683,7 @@ const ENC = (function(){
     forms.forEach((fm, i) => {
       const ctxName = c.scale ? `${c.n} · posición ${i+1}` : `${c.n} · forma ${i+1}`;
       TYPES.forEach(t => ["asc","desc"].forEach(dir => {
-        const best = build(fm.map, c, t, dir);
+        const best = build(fm.map, c, t, dir, full);
         if(!best) return;
         const cells = best.r.cells, sub = cells[0].length === 3 ? 3 : 4;
         const notes = cells.flat(), ext = fingers(notes);
@@ -1667,27 +1744,31 @@ const ENC = (function(){
   const SEN = {"Do mayor":"C major","Do dórico":"C Dorian","Do mixolidio":"C Mixolydian","Do locrio":"C Locrian"};
   const codeEn = s => s.replace(/S([DC])/g, "U$1").replace(/I([DC])/g, "L$1").replace(/alterna/g, "alternating");
   const nameEn = s => codeEn(s.replace("Tríada mayor", "Major triad").replace("Tríada menor", "Minor triad").replace("forma", "shape").replace("posición", "position").replace(/^Mayor/, "Major"));
+  const alsoNow = it => (also[it.num] || []).filter(a => a.toks.join() === it.toks.join());
+  const rootEnds = it => { const tg = it.notes.filter(n => n.r === "T"); return tg.length > 1 && mod(tg[0].m, 12) === 0 && mod(tg[tg.length-1].m, 12) === 0; };
   const tip = (it, hand) => {
     const s = [];
     if(EN){
       s.push(`Enclosure ${TEN[it.t.k]}, on ${CEN[it.ctx.n]}; the diatonic neighbours come from ${SEN[it.ctx.scn]}.`);
       s.push("Every target lands on the beat: the first approach note is a pickup and the last beat leaves a rest to start again.");
+      if(rootEnds(it)) s.push("The first and last targets are C, the root: the exercise starts on the tonic and resolves on it.");
       s.push(`Everything between frets ${it.span[0]} and ${it.span[1]}.`);
       if(it.ext === 4) s.push("The highest fret needs a finger 4 stretch.");
       if(it.ext === 1) s.push("The lowest fret needs a finger 1 stretch.");
       if(it.skipped === 1) s.push("One outer note of the shape is left out because it can't be enclosed without leaving the position.");
       if(it.skipped > 1) s.push(`${it.skipped} outer notes of the shape are left out because they can't be enclosed without leaving the position.`);
-      if(hand === "D" && also[it.num]){ const ns = [...new Set(also[it.num].map(a => nameEn(a.ctxName + " · " + a.t.n)))]; s.push(`For the right hand it also covers: ${ns.join("; ")}.`); }
+      if(hand === "D" && alsoNow(it).length){ const ns = [...new Set(alsoNow(it).map(a => nameEn(a.ctxName + " · " + a.t.n)))]; s.push(`For the right hand it also covers: ${ns.join("; ")}.`); }
       return s.join(" ");
     }
     s.push(`Enclosure ${it.t.d}, sobre ${it.ctx.n === "Mayor" ? "la escala de Do mayor" : (it.ctx.n.startsWith("Tríada") ? "la " + it.ctx.n.toLowerCase() + " de Do" : "el arpegio " + it.ctx.n + " de Do")}; las notas diatónicas salen de ${it.ctx.scn}.`);
     s.push("Cada objetivo cae en el tiempo: la primera aproximación entra como anacrusa y el último tiempo deja silencio para volver.");
+    if(rootEnds(it)) s.push("El primer y el último objetivo son Do, la raíz: el ejercicio arranca en la tónica y resuelve en ella.");
     s.push(`Todo entre los trastes ${it.span[0]} y ${it.span[1]}.`);
     if(it.ext === 4) s.push("El traste más alto pide extender el 4.");
     if(it.ext === 1) s.push("El traste más bajo pide extender el 1.");
     if(it.skipped === 1) s.push("Se omite 1 nota extrema de la forma porque no se puede rodear sin salir de posición.");
     if(it.skipped > 1) s.push(`Se omiten ${it.skipped} notas extremas de la forma porque no se pueden rodear sin salir de posición.`);
-    if(hand === "D" && also[it.num]){ const ns = [...new Set(also[it.num].map(a => a.ctxName + " · " + a.t.n))]; s.push(`Para la mano derecha sirve también para: ${ns.join("; ")}.`); }
+    if(hand === "D" && alsoNow(it).length){ const ns = [...new Set(alsoNow(it).map(a => a.ctxName + " · " + a.t.n))]; s.push(`Para la mano derecha sirve también para: ${ns.join("; ")}.`); }
     return s.join(" ");
   };
   return {items, alias, also, tip, DIRN, PICK:{alt:"alternate", econ:"economy"}};
@@ -2337,7 +2418,7 @@ const distOf = map => [6,5,4,3,2,1].map(s => map.filter(x => x === s).length).jo
 function uniqueMaps(pcs, w, ok = () => true){
   const seen = new Set(), out = [];
   for(let f0=1; f0<=12; f0++){ const map = posMap(pcs, f0, w), d = distOf(map); if(seen.has(d) || !ok(map)) continue; seen.add(d);
-    const full = fillGaps(posNotes(pcs, f0, w), pcs, f0, w).map(x => x.s); full.orig = map; out.push({map: full, d: distOf(full)}); }
+    const fn = fillGaps(posNotes(pcs, f0, w), pcs, f0, w), full = fn.map(x => x.s); full.m = fn.map(x => x.m); full.orig = map; out.push({map: full, d: distOf(full)}); }
   return out;
 }
 function pickDirs(strs, mode){
@@ -2375,16 +2456,17 @@ const SEQ_TIP = {
 };
 const PICK = {alt:"alternate", econ:"economy"};
 function addMap(cat, name, map, seq, mode, lvl, d, extraTip){
-  const strs = SEQS[seq].f(map);
+  const ix = RP.order(map.m || RP.phraseM(map), seq, RP.root(cat));
+  const strs = ix ? ix.map(i => map[i]) : SEQS[seq].f(map);
   let toks = pickDirs(strs, mode);
   /* la decisión de omitir el economy se toma con el mapa original para que la numeración no cambie */
-  const strs0 = map.orig ? SEQS[seq].f(map.orig) : strs;
+  const strs0 = SEQS[seq].f(map.orig || map);
   if(mode === "econ" && pickDirs(strs0, "econ").join() === pickDirs(strs0, "alt").join()) return; // sin barridos posibles: idéntico al alternate
   const subs = SEQ_SUB[seq]; let sub = subs.find(x => toks.length % x === 0) || subs[0];
   while(toks.length % sub) toks.push("-");
   if(SEQS[seq].rest) toks = toks.concat(fill(sub, "-"));
   add("map", cat, `${name} · ${SEQS[seq].n} · ${PICK[mode]}`, sub, toks, {nps: mode === "econ" ? 11 : 10, lvl, mute:true, tags:[d + " notas por cuerda", PICK[mode]],
-    tip: SEQ_TIP[seq] + (mode === "econ" ? " Economy: barrido en el cambio de cuerda cuando la dirección coincide." : " Alternate estricto: identifica los cruces inside.") + (extraTip ? " " + extraTip : "")});
+    tip: SEQ_TIP[seq] + (mode === "econ" ? " Economy: barrido en el cambio de cuerda cuando la dirección coincide." : " Alternate estricto: identifica los cruces inside.") + (extraTip ? " " + extraTip : "") + (ix ? " " + RP.tip(seq, RP.root(cat)) : "")});
 }
 const SCALES = [
   {cat:"Escala mayor", n:"Mayor", pcs:[0,2,4,5,7,9,11], seqs:["updown","g3","g4","th","downup","dn","d3","d4","dth"], modes:["alt","econ"], ok: m => m.length >= 14},
@@ -2859,16 +2941,17 @@ const ART_TIP = {
   econ: "Solo mano izquierda, en staccato: cada nota se pisa con hammer-on from nowhere y se corta aflojando el dedo antes de la siguiente. Entrena la presión justa y el soltar."
 };
 function addMap(cat, name, notes, seq, mode, lvl, d, extraTip){
-  const ordered = SEQS[seq].f(notes);
+  const ix = RP.order(notes.map(n => n.m ?? (TUNE[n.s] + n.f)), seq, RP.root(cat));
+  const ordered = ix ? ix.map(i => notes[i]) : SEQS[seq].f(notes);
   const strs = ordered.map(n => n.s);
-  const strs0 = notes.orig ? SEQS[seq].f(notes.orig).map(n => n.s) : strs;
+  const strs0 = SEQS[seq].f(notes.orig || notes).map(n => n.s);
   if(mode === "econ" && pickDirs(strs0, "econ").join() === pickDirs(strs0, "alt").join()) return;
   let steps = mode === "alt" ? legato(ordered.map(n => N(n.s, n.f, n.d))) : ordered.map(n => N(n.s, n.f, n.d, "st"));
   const subs = SEQ_SUB[seq]; const sub = subs.find(x => steps.length % x === 0) || subs[0];
   while(steps.length % sub) steps.push(null);
   if(SEQS[seq].rest) steps = steps.concat(fill(sub, null));
   add("map", cat, `${name} · ${SEQS[seq].n} · ${ART[mode]}`, sub, steps, {nps: mode === "alt" ? 9 : 7, lvl, dname: `${name} · ${SEQS[seq].n} · ${PICK[mode]}`,
-    tags:[d + " notas por cuerda", ART[mode]], tip: ART_TIP[mode] + (extraTip ? " " + extraTip : "")});
+    tags:[d + " notas por cuerda", ART[mode]], tip: ART_TIP[mode] + (extraTip ? " " + extraTip : "") + (ix ? " " + RP.tip(seq, RP.root(cat)) : "")});
 }
 const SCALES = [
   {cat:"Escala mayor", n:"Mayor", pcs:[0,2,4,5,7,9,11], seqs:["updown","g3","g4","th","downup","dn","d3","d4","dth"], modes:["alt","econ"], ok: m => m.length >= 14},
@@ -3496,17 +3579,21 @@ const AMB = [];
   const dBy = new Map(DEX.EX.map(e => [e.num, e]));
   const pairs = DEX.EX.filter(e => e.shared && e.b !== "voi").map(d => [d, sBy.get(d.num), d.num]);
   SIN.EX.filter(e => ENC.alias[e.num]).forEach(s => pairs.push([dBy.get(ENC.alias[s.num]), s, s.num]));
+  /* v2.11: en los enclosures la púa sale del propio ejercicio (sus cuerdas), no del de Dextra que lo representa */
+  const encBy = new Map(ENC.items.map(it => [it.num, it]));
   pairs.forEach(([d, s, num]) => {
-    if(!d || !s || s.steps.length !== d.parsed.length) return;
-    const steps = d.parsed.map((t,i) => {
-      const st = s.steps[i];
-      if(t.rest || st.rest || !st.notes || !t.notes) return {rest:true};
-      const pick = t.notes.find(x => x.k === "D" || x.k === "U");
-      return {notes: st.notes.map(n => ({s:n.s, f:n.f, d:n.d, k: pick ? pick.k : ""}))};
+    const ei = d && d.b === "enc" ? encBy.get(num) : null;
+    if(!d || !s || (ei ? ei.toks.length !== s.steps.length : s.steps.length !== d.parsed.length)) return;
+    const steps = s.steps.map((st, i) => {
+      const t = ei ? null : d.parsed[i];
+      if(!st || st.rest || !st.notes || (t && (t.rest || !t.notes))) return {rest:true};
+      const k = ei ? (/[DU]$/.test(ei.toks[i] || "") ? ei.toks[i].slice(-1) : "") : (((t.notes.find(x => x.k === "D" || x.k === "U")) || {}).k || "");
+      return {notes: st.notes.map(n => ({s:n.s, f:n.f, d:n.d, k}))};
     });
+    const src = ei ? s : d;
     const econ = / · economy$/.test(d.name);
     AMB.push({id:"A-" + num, code:"A-" + num, num, h:"A", b:d.b === "enc" ? "enc" : "map", cat:d.cat, name:d.b === "enc" ? (s.dname || d.name) : d.name, sub:d.sub, steps, parsed:steps,
-      info:d.info, nBeats:d.nBeats, beats:d.beats, mixed:d.mixed, subLabel:d.subLabel, shared:true, tags:[...d.tags.filter(x => /notas por cuerda/.test(x))],
+      info:src.info, nBeats:src.nBeats, beats:src.beats, mixed:src.mixed, subLabel:src.subLabel, shared:true, tags:[...d.tags.filter(x => /notas por cuerda/.test(x))],
       lvl: d.b === "map" ? Math.min(4, Math.max(d.lvl, s.lvl) + 1) : 5, bpm:[Math.min(d.bpm[0], s.bpm[0]), Math.min(d.bpm[1], s.bpm[1])],
       tip: `Both hands on the same map: the picking of D-${d.num} and the fingering of S-${num}. ` +
         (econ ? "Economy in the right hand: on every sweep, the left-hand finger has to be on its fret before the pick gets there. " : "Strict alternate picking in the right hand and smooth legato in the left: each finger lands exactly as the pick strikes. ") +
@@ -4090,7 +4177,7 @@ $("#listenBtn").onclick = () => L.playing ? listenStop() : listenStart();
 { const _show = show; show = function(v){ if(v !== "practice") listenStop(); _show(v); }; }
 
 /* ============ Ajustes, datos, acerca de y legal ============ */
-const APP_VER = "2.10 · November 2026";
+const APP_VER = "2.11 · December 2026";
 const PREF = Object.assign({theme:"auto", count:true, sub:false, wake:true}, LS.get("dys-prefs", {}));
 const savePrefs = () => LS.set("dys-prefs", PREF);
 function applyTheme(){
