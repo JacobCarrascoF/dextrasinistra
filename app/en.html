@@ -3717,6 +3717,17 @@ const HANDS = {
      legend:"Top, in blue: pick direction (Dextra). On each string: the fret the left hand plays (Sinistra). A-1204 combines D-1204 and S-1204."}
 };
 const ALL = new Map(); [DEX.EX, SIN.EX, AMB].forEach(a => a.forEach(e => ALL.set(e.id, e)));
+/* v2.12 · Seisillos más asequibles: todos empiezan a 40 BPM (4 notas por segundo, como semicorcheas a 60)
+   y el objetivo depende del nivel: I–II 72 · III 84 · IV–V 96 (nunca por encima del objetivo anterior).
+   No afecta a rasgueo, ritmo ni vibrato, que cuentan golpes y no notas. */
+(function(){ const CAP = {1:72, 2:72, 3:84, 4:96, 5:96}, SKIP = ["ras","rit","bnd"];
+  ALL.forEach(e => { if(e.sub !== 6 || e.mixed || SKIP.includes(e.b)) return;
+    const hi = Math.min(e.bpm[1], CAP[e.lvl] || 96); e.bpm = [Math.min(40, hi), hi]; });
+  /* Ambas nunca pide más que cada mano por separado */
+  const by = new Map(); ALL.forEach(e => { if(e.h !== "A") by.set(e.h + e.num, e); });
+  ALL.forEach(e => { if(e.h !== "A" || e.sub !== 6 || e.mixed || SKIP.includes(e.b)) return;
+    const hs = ["D","S"].map(h => by.get(h + e.num)).filter(Boolean).map(x => x.bpm[1]);
+    const hi = Math.min(e.bpm[1], ...hs); e.bpm = [Math.min(40, hi), hi]; }); })();
 const brOf = e => HANDS[e.h].BRANCHES[e.b];
 let HAND = "D", EX = DEX.EX, BRANCHES = DEX.BRANCHES;
 
@@ -4177,7 +4188,7 @@ $("#listenBtn").onclick = () => L.playing ? listenStop() : listenStart();
 { const _show = show; show = function(v){ if(v !== "practice") listenStop(); _show(v); }; }
 
 /* ============ Ajustes, datos, acerca de y legal ============ */
-const APP_VER = "2.11 · December 2026";
+const APP_VER = "2.12 · December 2026";
 const PREF = Object.assign({theme:"auto", count:true, sub:false, wake:true}, LS.get("dys-prefs", {}));
 const savePrefs = () => LS.set("dys-prefs", PREF);
 function applyTheme(){
