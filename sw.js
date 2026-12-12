@@ -1,8 +1,9 @@
 // Dextra Sinistra · funciona sin conexión. Sube VERSION al publicar cambios.
-const VERSION = "ds-v59";
+const VERSION = "ds-v61";
 // v2.7: portada en la raíz (index.html, en.html) y la app en /app/ (app/index.html, app/en.html)
 const PAGES = {es: "index.html", en: "en.html", app: "app/index.html", appEn: "app/en.html"};
 const ASSETS = ["manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/maskable-512.png",
+  "app/app-es.js?v=2.15", "app/app-en.js?v=2.15",   // v2.15: el código de la app va aparte para que Chrome lo guarde ya compilado; sube ?v= a la vez que en app/index.html y app/en.html
   "fonts/sans-400.woff", "fonts/sans-500.woff", "fonts/sans-600.woff", "fonts/mono-400.woff", "fonts/mono-500.woff"];
 const NET_WAIT = 3500; // ms: con wifi de avión o de tren que no responde, se abre la copia guardada
 
@@ -58,13 +59,15 @@ self.addEventListener("fetch", e => {
     if(!key){ e.respondWith(fetch(req).catch(() => caches.match(req).then(r => r || cachedPage(PAGES.es)))); return; }
     const net = fetch(url.href, {cache: "no-store", credentials: "same-origin"});
     e.waitUntil(net.then(r => caches.open(VERSION).then(c => savePage(c, key, r.clone()))).catch(() => {}));
-    e.respondWith(new Promise(resolve => {
+    // v2.15: si ya hay copia guardada, se abre al instante y la red solo la actualiza para la próxima vez
+    // (antes se esperaba a descargar la página entera, hasta 3,5 s con datos móviles, en cada apertura)
+    e.respondWith(caches.open(VERSION).then(c => c.match(key)).then(hit => hit ? clean(hit) : new Promise(resolve => {
       let done = false;
       const fallback = () => { if(!done){ done = true; cachedPage(key).then(resolve); } };
       const t = setTimeout(fallback, NET_WAIT);
       net.then(r => { if(done) return; if(!r.ok && r.status >= 500){ fallback(); return; } clearTimeout(t); done = true; clean(r).then(resolve); })
          .catch(() => { clearTimeout(t); fallback(); });
-    }));
+    })));
     return;
   }
   // resto (iconos, fuentes de Google): caché primero; sin red y sin copia, se responde vacío en vez de esperar
