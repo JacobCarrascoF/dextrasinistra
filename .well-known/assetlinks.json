@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.dextrasinistra.app",
+    "sha256_cert_fingerprints": [
+      "PENDIENTE: huella SHA-256 de la clave de firma de apps de Google Play (Play Console > Prueba y publicación > Integridad de la app)"
+    ]
+  }
+}]
