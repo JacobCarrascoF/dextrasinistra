@@ -28,7 +28,7 @@ html.boot body{visibility:hidden}
 html.boot::after{content:"";position:fixed;inset:0;z-index:9999;background:#ECEFF4 url(/icons/icon-192.png) center/84px no-repeat}
 @media (prefers-color-scheme: dark){html.boot::after{background-color:#2E3440}}
 @media (display-mode: standalone){ header.top, .standbar{padding-top:max(10px, env(safe-area-inset-top))} body{overscroll-behavior-y:none} }</style>
-<script>try{var l=JSON.parse(localStorage.getItem("dys-lang")||"null");if(l==="es")location.replace("./");}catch(e){}</script>
+<script>try{var l=JSON.parse(localStorage.getItem("dys-lang")||"null");if(l==="es")location.replace("./"+location.search);}catch(e){}</script>
 <title>Dextra Sinistra</title>
 <link rel="preload" href="/fonts/sans-400.woff" as="font" type="font/woff" crossorigin>
 <style>
@@ -563,6 +563,8 @@ body.insettings header.top .handseg, body.insettings .handline{display:none}
 .plusrow{display:flex;gap:8px}
 .plusrow input{flex:1;min-width:0;font:inherit;font-family:var(--f-mono);font-size:13px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--bg);color:var(--fg)}
 .pmsg{margin:0;min-height:1.2em;font-size:13px;color:var(--fg)}
+.pnote .linkbtn{font-size:12.5px;padding:0 2px;color:var(--accent)}
+.pctx{margin:0;padding:10px 12px;border-radius:12px;background:var(--hl);color:var(--fg);font-size:14px}
 .locknote{display:flex;align-items:center;gap:12px;margin:12px 0 2px;padding:12px 14px;border-radius:14px;background:var(--hl);color:var(--fg)}
 .locknote[hidden]{display:none}
 .locknote svg,.plusbanner svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -971,6 +973,7 @@ body.land.practicing:not(.libopen) #practice{display:block;margin:0;padding:0}
 body.land.practicing:not(.libopen) #practice .stand{position:fixed;inset:0;z-index:4;margin:0;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) 272px;grid-template-rows:auto minmax(0,1fr);gap:6px 10px;padding:6px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 body.land.practicing:not(.libopen) .standbar{grid-column:1/-1;position:static;margin:0;padding:0;min-height:0;height:40px;background:none;border:0;box-shadow:none}
 body.land.practicing:not(.libopen) .standbar .iconbtn{width:38px;height:38px}
+body.land.practicing:not(.libopen) .standbar .iconbtn.libbtn10{width:auto;flex:none}
 body.land.practicing:not(.libopen) .standlabel{flex-wrap:nowrap!important;align-items:center;gap:8px}
 body.land.practicing:not(.libopen) .standlabel .pos{flex-basis:auto!important}
 body.land.practicing:not(.libopen) .excard{grid-column:1;grid-row:2;margin:0;padding:8px 12px 10px;overflow-y:auto;overscroll-behavior:contain;min-height:0;border-radius:16px}
@@ -1113,13 +1116,13 @@ body.land.practicing:not(.libopen) .console2 .durs .dsep{margin:0 2px}
 .today15 .freerow{padding:10px 14px 10px 16px}
 /* ===== v1.9 · guía ===== */
 .guide18{z-index:40}
-.sheet.g18{max-width:440px;min-height:min(560px,92dvh);display:flex;flex-direction:column;gap:12px}
+.sheet.g18{max-width:440px;min-height:min(390px,86dvh);display:flex;flex-direction:column;gap:12px}
 .g18top{display:flex;justify-content:space-between;align-items:center;padding-top:6px}
 .g18dots{display:flex;gap:6px}
 .g18dots i{width:7px;height:7px;border-radius:50%;background:var(--line2)}
 .g18dots i.on{background:var(--accent);width:20px;border-radius:4px}
 .g18top .linkbtn{width:auto;color:var(--muted)}
-.g18body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:300px}
+.g18body{flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:10px;padding-top:14px}
 .g18body h3{font-size:24px;line-height:1.2;letter-spacing:-.01em;margin:0}
 .g18body p{margin:0;font-size:15.5px;line-height:1.55;color:var(--muted)}
 .g18body p b{color:var(--fg);font-weight:600}
@@ -1485,7 +1488,7 @@ body.land.practicing:not(.libopen) .chal19{margin:2px 0 6px;padding:8px 10px}
   </form>
 </div>
 <script>window.DS_LANG = "en"; document.documentElement.lang = "en";
-window.DS_BUILD = "14/11/2026 12:00";
+window.DS_BUILD = "12/12/2026";
 /* ======================= ENCLOSURES (generador compartido por Dextra, Sinistra y Ambas) =======================
    Cada nota objetivo de una tríada, cuatriada o escala se rodea por arriba y por abajo y cae en el tiempo.
    Trastes reales en Do: tríada mayor y Maj7 con Do mayor, tríada menor y m7 con Do dórico, 7 con Do mixolidio,
@@ -3167,7 +3170,11 @@ function filtered(){
   return EX.filter(e => (S0.branch ? e.b===S0.branch : e.b !== "tab") && (!S0.cat || e.cat===S0.cat) && (!S0.lvl || e.lvl==S0.lvl) &&
     (!q || (e.code + " " + e.num + " " + e.name + " " + e.cat + " " + e.subLabel + " " + BRANCHES[e.b].n + " level " + ROMAN[e.lvl] + (e.shared ? " shared sinistra both dextra" : "")).toLowerCase().includes(q)));
 }
+let LIST_DIRTY = false;   /* v2.13: la lista solo se pinta cuando se ve (arranque más rápido) */
+const listVisible = () => { const l = document.getElementById("list"); return !!(l && l.getClientRects().length); };
 function renderList(){
+  if(!listVisible()){ LIST_DIRTY = true; return; }
+  LIST_DIRTY = false;
   const list = $("#list"), items = filtered();
   $("#count").textContent = `${items.length} of ${EX.length} exercises`;
   list.innerHTML = "";
@@ -3728,6 +3735,10 @@ const ALL = new Map(); [DEX.EX, SIN.EX, AMB].forEach(a => a.forEach(e => ALL.set
   ALL.forEach(e => { if(e.h !== "A" || e.sub !== 6 || e.mixed || SKIP.includes(e.b)) return;
     const hs = ["D","S"].map(h => by.get(h + e.num)).filter(Boolean).map(x => x.bpm[1]);
     const hi = Math.min(e.bpm[1], ...hs); e.bpm = [Math.min(40, hi), hi]; }); })();
+/* v2.13 · Nivel I: se empieza a unas 4 notas por segundo (semicorcheas a 60), para que la primera pasada salga limpia */
+ALL.forEach(e => { if(e.lvl !== 1 || e.mixed || !e.sub) return;
+  const nps = e.bpm[0] * e.sub / 60; if(nps <= 4.5) return;
+  const b0 = Math.max(40, 2 * Math.round(120 / e.sub)); if(b0 < e.bpm[0]) e.bpm = [Math.min(b0, e.bpm[1]), e.bpm[1]]; });
 const brOf = e => HANDS[e.h].BRANCHES[e.b];
 let HAND = "D", EX = DEX.EX, BRANCHES = DEX.BRANCHES;
 
@@ -4188,7 +4199,7 @@ $("#listenBtn").onclick = () => L.playing ? listenStop() : listenStart();
 { const _show = show; show = function(v){ if(v !== "practice") listenStop(); _show(v); }; }
 
 /* ============ Ajustes, datos, acerca de y legal ============ */
-const APP_VER = "2.12 · December 2026";
+const APP_VER = "2.13";
 const PREF = Object.assign({theme:"auto", count:true, sub:false, wake:true}, LS.get("dys-prefs", {}));
 const savePrefs = () => LS.set("dys-prefs", PREF);
 function applyTheme(){
@@ -4328,7 +4339,7 @@ function updateNav(){
   $("#exPrev").disabled = !items.length || i === 0; $("#exNext").disabled = !items.length || i === items.length - 1;
   const lab = $("#standLabel"); let pos = lab.querySelector(".pos");
   if(!pos){ pos = document.createElement("span"); pos.className = "pos mono"; lab.appendChild(pos); }
-  pos.textContent = i >= 0 ? `${i + 1} / ${items.length}` : `– / ${items.length}`;
+  pos.textContent = i >= 0 ? `${fmtN(i + 1)} / ${fmtN(items.length)}` : `– / ${fmtN(items.length)}`;
 }
 $("#exPrev").onclick = () => navEx(-1);
 $("#exNext").onclick = () => navEx(1);
@@ -4370,53 +4381,82 @@ document.addEventListener("click", e => { const b = e.target.closest("#durs butt
 /* ============ Plus: prueba de 14 días, modo gratuito y códigos firmados (sin conexión) ============ */
 const DS_PUBLIC_KEY = {"kty":"EC","crv":"P-256","x":"HJOCYSfOvlqfMWNYlkWJaZmgDkBQqjvANe9uULc6G9s","y":"O_YaTjbNdwAQClXPaWr_lDpHz_u2B3LRaTWIK2LC_b4"};
 const PLUS_URL_YEAR = "https://payhip.com/b/zntXF", PLUS_URL_LIFE = "https://payhip.com/b/N3Hnp";   // enlaces de Payhip (anual, para siempre)
+const PLAY_SKUS = {year: "plus_anual", life: "plus_siempre"};   // productos únicos en Play Console (como en Memorándum)
 const TRIAL_DAYS = 14;
+function fmtN(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, window.DS_LANG === "en" ? "," : "."); }   // separador de miles siempre (9.817)
 const PLX = (window.DS_LANG === "en") ? {
   plus: "Plus", title: "Dextra Sinistra Plus",
-  b1: n => `${n.toLocaleString("en-US")} exercises from levels II to V`, b2: n => `Both hands: ${n} exercises`, b3: "The 4 guided plans for both hands, step by step",
-  b4: "Free forever: tools, progress and the 87 level I exercises",
-  year: "€19.99 a year", life: "€49.99 forever", yearSub: "The year starts when you activate your code.",
+  b1: n => `${fmtN(n)} exercises from levels II to V`, b2: n => `Both hands: ${fmtN(n)} exercises`, b3: "The 4 guided plans for both hands, step by step",
+  b4: n => `Free forever, no ads: ${fmtN(n)} exercises, metronome, timer and your progress`,
+  year: "€19.99 a year", life: "€49.99 forever", yearSub: "You get a code by email. The year starts when you activate it.",
+  playYear: p => `One year · ${p}`, playLife: p => `Forever · ${p}`, playNote: "One-off payment with Google Play, no automatic renewals. If you buy another year before yours ends, it’s added on.",
+  playRestore: "Restore purchases", playRestored: "Purchase restored. Thank you!", playNothing: "No Plus purchases on this Google account.",
+  playErr: "Google Play couldn’t complete it. Please try again.", playWait: "Loading Google Play prices…",
+  ctxEx: c => `${c} is part of Plus. You can view it and listen to it; to practice and log it, unlock Plus.`,
+  ctxTrial: (m, c) => `During your trial: ${fmtN(m)} min of practice and ${fmtN(c)} clean ${c === 1 ? "run" : "runs"}. Keep going with Plus.`,
   soon: "Coming soon: you’ll be able to buy it here.", haveCode: "Have a code?", codePh: "Paste your code here", activate: "Activate",
   notNow: "Not now", bad: "That code isn’t valid. Copy the whole thing, without spaces.", used: "This code is already active.",
   hasLife: "You already have Plus forever: no need to renew.", thanks: "Plus activated. Thank you!",
   extended: d => `Plus active until ${d}. Thank you!`,
   trialLeft: n => n === 1 ? "Plus trial · 1 day left" : `Plus trial · ${n} days left`,
-  trialBody: "Everything is unlocked. When it ends you keep the 87 level I exercises and all your progress.",
-  trialEnded: "Your Plus trial has ended", trialEndedBody: n => `You still have 87 free exercises and all your progress. Plus unlocks the other ${n.toLocaleString("en-US")}, both hands and the guided plans.`,
+  trialNotStarted: "14 days of Plus, from your first exercise",
+  trialBody: n => `Everything is unlocked. When it ends you keep ${fmtN(n)} free exercises and all your progress.`,
+  trialEnded: "Your Plus trial has ended", trialEndedBody: (f, n) => `You still have ${fmtN(f)} free exercises and all your progress. Plus unlocks the other ${fmtN(n)}, both hands together and the guided plans.`,
   seePlus: "See Plus", lockTitle: "Plus exercise", lockBody: "You can view it and listen to it. To practice and log it, unlock Plus.",
   lockedPlan: "Guided plans are part of Plus.", statusLife: "Plus forever. Thank you for your support.",
   statusYear: d => `Plus active until ${d}.`, statusExpired: d => `Your Plus ended on ${d}. Everything you logged is still here.`,
-  statusTrial: n => `Plus trial: ${n === 1 ? "1 day" : n + " days"} left.`, statusFree: "Free version: 87 level I exercises.",
+  statusTrial: n => `Plus trial: ${n === 1 ? "1 day" : n + " days"} left.`, statusTrialNew: "Plus trial: 14 days from your first exercise.",
+  statusFree: n => `Free version: ${fmtN(n)} exercises, no ads.`,
   renew: "Renew", plusSec: "Plus", locale: "en-US"
 } : {
   plus: "Plus", title: "Dextra Sinistra Plus",
-  b1: n => `${n.toLocaleString("en-US")} ejercicios de los niveles II a V`, b2: n => `Ambas manos: ${n} exercises`, b3: "Los 4 planes guiados para las dos manos, paso a paso",
-  b4: "Gratis para siempre: herramientas, progreso y los 87 ejercicios de nivel I",
-  year: "19,99 € al año", life: "49,99 € para siempre", yearSub: "El año empieza a contar cuando activas tu código.",
+  b1: n => `${fmtN(n)} ejercicios de los niveles II a V`, b2: n => `Ambas manos: ${fmtN(n)} ejercicios`, b3: "Los 4 planes guiados para las dos manos, paso a paso",
+  b4: n => `Gratis para siempre y sin anuncios: ${fmtN(n)} ejercicios, metrónomo, reloj y tu progreso`,
+  year: "19,99 € al año", life: "49,99 € para siempre", yearSub: "Recibes un código por correo. El año empieza a contar cuando lo activas.",
+  playYear: p => `Un año · ${p}`, playLife: p => `Para siempre · ${p}`, playNote: "Pago único con Google Play, sin renovaciones automáticas. Si compras otro año antes de que acabe el tuyo, se suma.",
+  playRestore: "Restaurar compras", playRestored: "Compra recuperada. ¡Gracias!", playNothing: "No hay compras de Plus en esta cuenta de Google.",
+  playErr: "No se ha podido completar con Google Play. Inténtalo de nuevo.", playWait: "Cargando los precios de Google Play…",
+  ctxEx: c => `${c} es de Plus. Puedes verlo y escucharlo; para practicarlo y registrarlo, desbloquea Plus.`,
+  ctxTrial: (m, c) => `En tu prueba: ${fmtN(m)} min de práctica y ${fmtN(c)} ${c === 1 ? "pasada limpia" : "pasadas limpias"}. Sigue con Plus.`,
   soon: "Muy pronto podrás comprarlo aquí.", haveCode: "¿Tienes un código?", codePh: "Pega aquí tu código", activate: "Activar",
   notNow: "Ahora no", bad: "Ese código no es válido. Cópialo entero, sin espacios.", used: "Este código ya está activado.",
   hasLife: "Ya tienes Plus para siempre: no necesitas renovarlo.", thanks: "Plus activado. ¡Gracias!",
   extended: d => `Plus activo hasta el ${d}. ¡Gracias!`,
   trialLeft: n => n === 1 ? "Prueba de Plus · queda 1 día" : `Prueba de Plus · quedan ${n} días`,
-  trialBody: "Todo está desbloqueado. Al terminar conservas los 87 ejercicios de nivel I y todo tu progreso.",
-  trialEnded: "Tu prueba de Plus ha terminado", trialEndedBody: n => `Sigues teniendo 87 ejercicios gratis y todo tu progreso. Plus desbloquea los otros ${n.toLocaleString("en-US")}, las dos manos a la vez y los planes guiados.`,
+  trialNotStarted: "14 días de Plus, desde tu primer ejercicio",
+  trialBody: n => `Todo está desbloqueado. Al terminar conservas ${fmtN(n)} ejercicios gratis y todo tu progreso.`,
+  trialEnded: "Tu prueba de Plus ha terminado", trialEndedBody: (f, n) => `Sigues teniendo ${fmtN(f)} ejercicios gratis y todo tu progreso. Plus desbloquea los otros ${fmtN(n)}, las dos manos a la vez y los planes guiados.`,
   seePlus: "Ver Plus", lockTitle: "Ejercicio de Plus", lockBody: "Puedes verlo y escucharlo. Para practicarlo y registrarlo, desbloquea Plus.",
   lockedPlan: "Los planes guiados son parte de Plus.", statusLife: "Plus para siempre. Gracias por tu apoyo.",
   statusYear: d => `Plus activo hasta el ${d}.`, statusExpired: d => `Tu Plus terminó el ${d}. Todo lo que registraste sigue aquí.`,
-  statusTrial: n => `Prueba de Plus: ${n === 1 ? "queda 1 día" : "quedan " + n + " días"}.`, statusFree: "Versión gratuita: 87 ejercicios de nivel I.",
-  renew: "Renovar", plusSec: "Plus", locale: "en-US"
+  statusTrial: n => `Prueba de Plus: ${n === 1 ? "queda 1 día" : "quedan " + n + " días"}.`, statusTrialNew: "Prueba de Plus: 14 días desde tu primer ejercicio.",
+  statusFree: n => `Versión gratuita: ${fmtN(n)} ejercicios, sin anuncios.`,
+  renew: "Renovar", plusSec: "Plus", locale: "es-ES"
 };
 const PL = Object.assign({trialStart: null, code: null, plan: null, exp: null, used: []}, LS.get("dys-plus", {}));
 const savePL = () => LS.set("dys-plus", PL);
 const isoDay = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-if(!PL.trialStart){ PL.trialStart = isoDay(new Date()); savePL(); }
+/* v2.13: la prueba de 14 días empieza con el primer ejercicio que se toca, no al abrir la app */
+const startTrial = () => { if(!PL.trialStart){ PL.trialStart = isoDay(new Date()); savePL(); } };
 let plusSigOK = false;
-function trialLeft(){ const d = Math.floor((Date.now() - new Date(PL.trialStart + "T00:00:00").getTime()) / 864e5); return Math.max(0, TRIAL_DAYS - d); }
-function plusState(){ if(!PL.code || !plusSigOK) return "none"; if(PL.plan === "year" && PL.exp && PL.exp < isoDay(new Date())) return "expired"; return PL.plan === "life" ? "life" : "year"; }
+function trialLeft(){ if(!PL.trialStart) return TRIAL_DAYS; const d = Math.floor((Date.now() - new Date(PL.trialStart + "T00:00:00").getTime()) / 864e5); return Math.max(0, TRIAL_DAYS - d); }
+function plusOwned(){ return PL.source === "play" ? !!PL.plan : !!(PL.code && plusSigOK); }
+function plusState(){ if(!plusOwned()) return "none"; if(PL.plan === "year" && PL.exp && PL.exp < isoDay(new Date())) return "expired"; return PL.plan === "life" ? "life" : "year"; }
 function isPlus(){ const s = plusState(); return s === "life" || s === "year" || trialLeft() > 0; }
 const isFree = e => ((e.h === "D" || e.h === "S") && e.lvl === 1) || (e.b === "tab" && e.row === "2b");
 const canPractice = e => isPlus() || isFree(e);
 const fmtDay = d => new Date(d + "T00:00:00").toLocaleDateString(PLX.locale, {day:"numeric", month:"long", year:"numeric"});
+let FREE_N = 0; const freeCount = () => FREE_N || (FREE_N = [...ALL.values()].filter(isFree).length);
+
+/* v2.13 · App de Google Play (Trusted Web Activity): se abre con ?twa=1. Ahí se cobra con Google Play y no se enlaza a Payhip. */
+function isPlayApp(){
+  try{
+    if(/[?&]twa=1/.test(location.search) || String(document.referrer).startsWith("android-app://com.dextrasinistra")){ sessionStorage.setItem("dsTwa", "1"); localStorage.setItem("dsTwa", "1"); }
+    if(sessionStorage.getItem("dsTwa") === "1") return true;
+    const sa = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches;
+    return localStorage.getItem("dsTwa") === "1" && /android/i.test(navigator.userAgent) && sa;
+  }catch(e){ return /[?&]twa=1/.test(location.search); }
+}
 
 function b64uToBytes(s){ s = s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length % 4) s += "="; const bin = atob(s); const a = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i] = bin.charCodeAt(i); return a; }
 async function verifyDSCode(code){
@@ -4438,11 +4478,11 @@ async function activatePlus(code, msgEl){
   const clean = String(code).replace(/\s+/g, ""), key = clean.slice(-24), today = isoDay(new Date());
   if(PL.used.includes(key)){ say(PLX.used); return false; }
   if(plusState() === "life"){ say(PLX.hasLife); return false; }
-  if(info.plan === "life"){ Object.assign(PL, {code: clean, plan: "life", exp: null}); }
+  if(info.plan === "life"){ Object.assign(PL, {source: "code", code: clean, plan: "life", exp: null}); }
   else {
     const base = (plusState() === "year" && PL.exp > today) ? PL.exp : today;
     const d = new Date(base + "T00:00:00"); d.setFullYear(d.getFullYear() + 1);
-    Object.assign(PL, {code: clean, plan: "year", exp: isoDay(d)});
+    Object.assign(PL, {source: "code", code: clean, plan: "year", exp: isoDay(d)});
   }
   PL.used.push(key); savePL(); plusSigOK = true;
   say(PL.plan === "life" ? PLX.thanks : PLX.extended(fmtDay(PL.exp)));
@@ -4455,14 +4495,12 @@ const ICO_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.
 {
   const m = document.createElement("div"); m.className = "modal"; m.id = "plusModal"; m.hidden = true;
   const n23 = [...ALL.values()].filter(e => e.h !== "A" && e.lvl > 1).length, nA = HANDS.A.EX.length;
-  const buy = (PLUS_URL_YEAR && PLUS_URL_LIFE)
-    ? `<div class="plusbuy"><a class="btn primary big" href="${PLUS_URL_YEAR}" target="_blank" rel="noopener">${PLX.year}</a><a class="btn big" href="${PLUS_URL_LIFE}" target="_blank" rel="noopener">${PLX.life}</a></div>`
-    : `<div class="plusbuy"><span class="btn big off">${PLX.year}</span><span class="btn big off">${PLX.life}</span></div><p class="pnote">${PLX.soon}</p>`;
   m.innerHTML = `<div class="sheet plussheet" role="dialog" aria-modal="true" aria-labelledby="plusTitle">
     <div class="grab" aria-hidden="true"></div>
     <div class="plushead">${ICO_LOCK}<h3 id="plusTitle">${PLX.title}</h3></div>
-    <ul class="plusben"><li>${PLX.b1(n23)}</li><li>${PLX.b2(nA)}</li><li>${PLX.b3}</li><li class="free">${PLX.b4}</li></ul>
-    ${buy}<p class="pnote">${PLX.yearSub}</p>
+    <p class="pctx" id="plusCtx" hidden></p>
+    <ul class="plusben"><li>${PLX.b1(n23)}</li><li>${PLX.b2(nA)}</li><li>${PLX.b3}</li><li class="free">${PLX.b4(freeCount())}</li></ul>
+    <div id="plusBuy"></div>
     <label class="mnote" for="plusCode">${PLX.haveCode}</label>
     <div class="plusrow"><input type="text" id="plusCode" placeholder="${PLX.codePh}" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn" id="plusAct">${PLX.activate}</button></div>
     <p class="pmsg" id="plusMsg" role="status"></p>
@@ -4474,10 +4512,82 @@ const ICO_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.
   $("#plusAct").onclick = async () => { if(await activatePlus($("#plusCode").value, $("#plusMsg"))){ $("#plusCode").value = ""; setTimeout(() => m.hidden = true, 1600); } };
   document.addEventListener("keydown", e => { if(e.key === "Escape" && !m.hidden) m.hidden = true; });
 }
-function openPlus(){ if(M.playing) stop(false); $("#plusMsg").textContent = ""; $("#plusModal").hidden = false; }
+/* v2.13 · compra: en la app de Google Play, con Google Play; en la web, con Payhip */
+function plusBuyHTML(){
+  if(isPlayApp()){
+    if(!playSvc || !playPrices[PLAY_SKUS.year] || !playPrices[PLAY_SKUS.life]) return `<p class="pnote">${PLX.playWait}</p><p class="pnote"><button type="button" class="linkbtn" data-play-restore>${PLX.playRestore}</button></p>`;
+    return `<div class="plusbuy"><button type="button" class="btn primary big" data-play-buy="year">${PLX.playYear(playPrices[PLAY_SKUS.year])}</button><button type="button" class="btn big" data-play-buy="life">${PLX.playLife(playPrices[PLAY_SKUS.life])}</button></div>
+      <p class="pnote">${PLX.playNote} <button type="button" class="linkbtn" data-play-restore>${PLX.playRestore}</button></p>`;
+  }
+  return (PLUS_URL_YEAR && PLUS_URL_LIFE)
+    ? `<div class="plusbuy"><a class="btn primary big" href="${PLUS_URL_YEAR}" target="_blank" rel="noopener">${PLX.year}</a><a class="btn big" href="${PLUS_URL_LIFE}" target="_blank" rel="noopener">${PLX.life}</a></div><p class="pnote">${PLX.yearSub}</p>`
+    : `<div class="plusbuy"><span class="btn big off">${PLX.year}</span><span class="btn big off">${PLX.life}</span></div><p class="pnote">${PLX.soon}</p>`;
+}
+function trialStats(){
+  if(!PL.trialStart) return null;
+  const t0 = new Date(PL.trialStart + "T00:00:00").getTime(), its = Store.items.filter(i => i.t >= t0);
+  const min = Math.round(its.reduce((a, i) => a + (+i.sec || 0), 0) / 60), clean = its.filter(i => i.q === 3).length;
+  return min > 0 ? {min, clean} : null;
+}
+function openPlus(){
+  if(M.playing) stop(false); $("#plusMsg").textContent = "";
+  $("#plusBuy").innerHTML = plusBuyHTML();
+  const ctx = $("#plusCtx"), cur = exById(S0.cur), ts = trialStats();
+  const txt = (!$("#practice").hidden && cur && !canPractice(cur)) ? PLX.ctxEx(cur.code) : (ts && trialLeft() <= 3) ? PLX.ctxTrial(ts.min, ts.clean) : "";
+  ctx.textContent = txt; ctx.hidden = !txt;
+  $("#plusModal").hidden = false;
+}
+let playSvc = null; const playPrices = {};
+function playFmt(pr){ try{ return new Intl.NumberFormat(PLX.locale, {style: "currency", currency: pr.currency}).format(+pr.value); }catch(e){ return pr.value + " " + pr.currency; } }
+function playSay(t){ const m = $("#plusMsg"); if(m && !$("#plusModal").hidden) m.textContent = t; }
+function grantPlay(plan, token){
+  const today = isoDay(new Date());
+  if(plan === "life") Object.assign(PL, {source: "play", plan: "life", exp: null, token: token || null});
+  else {
+    const base = (plusState() === "year" && PL.exp && PL.exp >= today) ? PL.exp : today;
+    const d = new Date(base + "T00:00:00"); d.setDate(d.getDate() + 365);
+    Object.assign(PL, {source: "play", plan: "year", exp: isoDay(d), token: token || null});
+  }
+  savePL(); refreshPlusUI();
+}
+async function playInit(){
+  if(!isPlayApp() || !("getDigitalGoodsService" in window)) return;
+  try{ playSvc = await window.getDigitalGoodsService("https://play.google.com/billing"); }catch(e){ playSvc = null; return; }
+  if(!playSvc) return;
+  try{ (await playSvc.getDetails(Object.values(PLAY_SKUS))).forEach(d => { if(d && d.price) playPrices[d.itemId] = playFmt(d.price); }); }catch(e){}
+  if(!$("#plusModal").hidden) $("#plusBuy").innerHTML = plusBuyHTML();
+  await playRestore(false);
+}
+async function playBuy(plan){
+  if(!playSvc){ playSay(PLX.playErr); return; }
+  let resp;
+  try{ resp = await new PaymentRequest([{supportedMethods: "https://play.google.com/billing", data: {sku: PLAY_SKUS[plan]}}], {total: {label: "Total", amount: {currency: "EUR", value: "0"}}}).show(); }catch(e){ return; }
+  const token = resp && resp.details && resp.details.purchaseToken;
+  try{ if(token) await playSvc.consume(token); await resp.complete("success"); }catch(e){ try{ await resp.complete("fail"); }catch(_){} playSay(PLX.playErr); return; }
+  grantPlay(plan, token); playSay(PLX.thanks); setTimeout(() => $("#plusModal").hidden = true, 1600);
+}
+async function playRestore(manual){
+  if(!playSvc){ if(manual) playSay(PLX.playErr); return; }
+  let found = null;
+  try{
+    for(const p of (await playSvc.listPurchases()) || []){
+      const plan = p.itemId === PLAY_SKUS.life ? "life" : p.itemId === PLAY_SKUS.year ? "year" : null; if(!plan) continue;
+      try{ await playSvc.consume(p.purchaseToken); }catch(e){}
+      if(!found || plan === "life") found = {plan, token: p.purchaseToken, fresh: true};
+    }
+  }catch(e){ if(manual){ playSay(PLX.playErr); return; } }
+  if(!found && playSvc.listPurchaseHistory){ try{ const ids = ((await playSvc.listPurchaseHistory()) || []).map(p => p.itemId); if(ids.includes(PLAY_SKUS.life)) found = {plan: "life"}; }catch(e){} }   /* el historial no trae fecha: solo restaura «para siempre»; un año consumido no se puede renovar gratis */
+  const st = plusState(), has = st === "life" || st === "year";
+  if(found && (found.fresh ? !(st === "life") : (found.plan === "life" ? st !== "life" : !has))){ grantPlay(found.plan, found.token); if(manual) playSay(PLX.playRestored); return; }
+  if(manual) playSay(found ? PLX.playRestored : PLX.playNothing);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-play-buy]"); if(b){ playBuy(b.dataset.playBuy); return; }
+  if(e.target.closest("[data-play-restore]")) playRestore(true);
+});
 
 /* Candados: practicar, registrar, planes y sesión aleatoria */
-{ const _start = start; start = async function(){ if(!canPractice(exById(S0.cur))){ openPlus(); return; } return _start(); }; }
+{ const _start = start; start = async function(){ if(!canPractice(exById(S0.cur))){ openPlus(); return; } startTrial(); return _start(); }; }
 { const _om = openModal; openModal = function(){ if(!canPractice(exById(S0.cur))){ openPlus(); return; } return _om(); }; }
 $("#logBtn").onclick = () => { if(M.playing) stop(false); openModal(); };
 { const _sps = startPlanSession; startPlanSession = function(){ if(!isPlus()){ openPlus(); return; } return _sps(); }; }
@@ -4509,9 +4619,10 @@ function plusBanner(){
   const s = plusState(), t = trialLeft();
   if(s === "life" || s === "year"){ el.hidden = true; return; }
   el.hidden = false;
-  if(t > 0) el.innerHTML = `<div><b>${PLX.trialLeft(t)}</b><span>${PLX.trialBody}</span></div><button type="button" class="btn" data-plus>${PLX.seePlus}</button>`;
-  else el.innerHTML = `<div><b>${s === "expired" ? PLX.statusExpired(fmtDay(PL.exp)) : PLX.trialEnded}</b><span>${PLX.trialEndedBody(lockedCount())}</span></div><button type="button" class="btn primary" data-plus>${s === "expired" ? PLX.renew : PLX.seePlus}</button>`;
-  el.classList.toggle("ending", t > 0 && t <= 3);
+  if(!PL.trialStart) el.innerHTML = `<div><b>${PLX.trialNotStarted}</b><span>${PLX.trialBody(freeCount())}</span></div><button type="button" class="btn" data-plus>${PLX.seePlus}</button>`;
+  else if(t > 0) el.innerHTML = `<div><b>${PLX.trialLeft(t)}</b><span>${PLX.trialBody(freeCount())}</span></div><button type="button" class="btn" data-plus>${PLX.seePlus}</button>`;
+  else el.innerHTML = `<div><b>${s === "expired" ? PLX.statusExpired(fmtDay(PL.exp)) : PLX.trialEnded}</b><span>${PLX.trialEndedBody(freeCount(), lockedCount())}</span></div><button type="button" class="btn primary" data-plus>${s === "expired" ? PLX.renew : PLX.seePlus}</button>`;
+  el.classList.toggle("ending", !!PL.trialStart && t > 0 && t <= 3);
 }
 { const _rh = renderHome; renderHome = function(){ _rh(); plusBanner(); }; }
 function plusStatusText(){
@@ -4519,7 +4630,8 @@ function plusStatusText(){
   if(s === "life") return PLX.statusLife;
   if(s === "year") return PLX.statusYear(fmtDay(PL.exp));
   if(s === "expired") return PLX.statusExpired(fmtDay(PL.exp));
-  return trialLeft() > 0 ? PLX.statusTrial(trialLeft()) : PLX.statusFree;
+  if(!PL.trialStart) return PLX.statusTrialNew;
+  return trialLeft() > 0 ? PLX.statusTrial(trialLeft()) : PLX.statusFree(freeCount());
 }
 {
   const sec = document.createElement("div"); sec.innerHTML = `<div class="sect">${PLX.plusSec}</div><div class="card setcard"><div class="setrow"><div><b>${PLX.title}</b><small id="plusStatus"></small></div><button type="button" class="btn" data-plus>${PLX.seePlus}</button></div></div>`;
@@ -4531,7 +4643,7 @@ function refreshPlusUI(){
   renderList(); lockNote();
 }
 { const _rs = renderSettings; renderSettings = function(){ _rs(); const st = $("#plusStatus"); if(st) st.textContent = plusStatusText(); }; }
-checkPlus();
+checkPlus().then(() => playInit()).catch(() => {});
 
 /* ============ Estructura compacta (v0.10) ============ */
 const EN9 = window.DS_LANG === "en";
@@ -4540,7 +4652,7 @@ const T9 = EN9 ? {
   random:"Random session", randomA:"Random session · 5 fretboard maps", randomD:"Random session · one exercise per area",
   ambasPlans:"Plans for both hands together are coming soon. Meanwhile you can follow a plan for each hand:",
   seeD:"Dextra plans", seeS:"Sinistra plans", close:"Close", toConsole:"Go to the metronome",
-  trial: n => `Plus trial · ${n} ${n === 1 ? "day" : "days"} left`, seePlus:"See Plus",
+  trial: n => `Plus trial · ${n} ${n === 1 ? "day" : "days"} left`, seePlus:"See Plus", trialNew:"Plus trial · 14 days from your first exercise",
   hands:"Hand", listenTitle:"Just to hear the pattern. When you practice, only the metronome plays.",
   dataWhere: n => `<b>${n}</b> ${n === 1 ? "log" : "logs"} on this device. Export a backup now and then.`
 } : {
@@ -4578,9 +4690,9 @@ const ICO9 = {
 { const _pb = plusBanner; plusBanner = function(){
     _pb(); const pb = $("#plusBanner"); if(!pb || pb.hidden) return;
     if(trialLeft() > 0){
-      const end = trialLeft() <= 3;
+      const end = !!PL.trialStart && trialLeft() <= 3;
       pb.className = "plusline" + (end ? " ending" : "");
-      pb.innerHTML = `<span>${T9.trial(trialLeft())}</span><button type="button" class="linkbtn" data-plus>${T9.seePlus} →</button>`;
+      pb.innerHTML = `<span>${PL.trialStart ? T9.trial(trialLeft()) : T9.trialNew}</span><button type="button" class="linkbtn" data-plus>${T9.seePlus} →</button>`;
       $("#homeStats").after(pb);
     } else { pb.classList.remove("plusline"); pb.classList.add("plusbanner"); $("#continue").before(pb); }
   }; }
@@ -4778,9 +4890,9 @@ const T12 = EN12 ? {
   weak: "To reinforce", weakTense: (n, k, bpm) => `${n} of ${k} runs tense. Try it at ${bpm} BPM.`, weakOld: d => `You haven’t played it in ${d} days.`,
   weakNone: "When something resists, you’ll see it here with a tempo to get it back.",
   map: "Your exercise map", touched: (a, b) => `<b class="mono">${a}</b> of <span class="mono">${b}</span> played`,
-  recGoal: (r, g) => `record <span class="mono">${r}</span> / <span class="mono">${g} BPM</span>`, noRec: g => `goal <span class="mono">${g} BPM</span>`,
+  recGoal: (r, g) => `record <span class="mono">${r}</span> / <span class="mono">${g} BPM</span>`, noRec: (s, g) => `<span class="mono">${s} → ${g} BPM</span>`,
   range: "Range", record: "Clean record", next: "Next time", listenNote: "Just to hear the pattern",
-  library: "Library", nEx: n => `${n.toLocaleString("en-US")} exercises`, all: "All", exCol: "Exercise", recCol: "Record / goal",
+  library: "Library", nEx: n => `${fmtN(n)} exercises`, all: "All", exCol: "Exercise", recCol: "Record / goal",
   qT: "Tense", qC: "Controlled", qL: "Clean", qTd: b => `Next: <span class="mono">${b}</span> (−10%)`, qCd: b => `Keep <span class="mono">${b}</span>`,
   qLd: (b, done) => done ? `Goal reached` : `Next: <span class="mono">${b}</span> (+4)`, minutes: "Minutes", less: "Less", more: "More",
   p7: "7 days", p14: "14 days", p30: "30 days", practiced: "practiced", streakL: "day streak", cleanL: "clean runs", share: "Share your progress",
@@ -4795,7 +4907,7 @@ const T12 = EN12 ? {
   sNoData: "Log a few runs and your progress will appear here.",
   toastRec: (b) => `New record: ${b} BPM`, toastShare: "Share", saved: "Image saved.", shareFail: "Couldn’t open the share menu: image downloaded."
 } : {
-  hiNew: n => n ? `Bienvenido, ${n}.` : "Bienvenido.", hiToday: n => n ? `Buen trabajo hoy, ${n}.` : "Buen trabajo hoy.",
+  hiNew: n => n ? `Hola, ${n}.` : "Hola.", hiToday: n => n ? `Buen trabajo hoy, ${n}.` : "Buen trabajo hoy.",
   hiStreak: (d, n) => `${d} días seguidos${n ? ", " + n : ""}. No lo rompas.`, hiMiss: n => n ? `Te echábamos de menos, ${n}.` : "Te echábamos de menos.",
   hiDef: n => n ? `¿Qué trabajamos hoy, ${n}?` : "¿Qué trabajamos hoy?",
   week: "semana", of: "de", min: "min", days: n => n === 1 ? "day" : "days", today: "Hoy", last7: n => `Últimos 7 días: practicaste ${n}`,
@@ -4807,7 +4919,7 @@ const T12 = EN12 ? {
   map: "Tu mapa de ejercicios", touched: (a, b) => `<b class="mono">${a}</b> de <span class="mono">${b}</span> tocados`,
   recGoal: (r, g) => `récord <span class="mono">${r}</span> / <span class="mono">${g} BPM</span>`, noRec: g => `objetivo <span class="mono">${g} BPM</span>`,
   range: "Rango", record: "Récord limpio", next: "Próxima vez", listenNote: "Solo para oír el patrón",
-  library: "Biblioteca", nEx: n => `${n.toLocaleString("en-US")} exercises`, all: "Todos", exCol: "Ejercicio", recCol: "Récord / meta",
+  library: "Biblioteca", nEx: n => `${fmtN(n)} exercises`, all: "Todos", exCol: "Ejercicio", recCol: "Récord / meta",
   qT: "Tense", qC: "Controlled", qL: "Clean", qTd: b => `Próxima: <span class="mono">${b}</span> (−10 %)`, qCd: b => `Mantener <span class="mono">${b}</span>`,
   qLd: (b, done) => done ? `Objetivo alcanzado` : `Próxima: <span class="mono">${b}</span> (+4)`, minutes: "Minutos", less: "Menos", more: "Más",
   p7: "7 días", p14: "14 días", p30: "30 días", practiced: "practicado", streakL: "días de racha", cleanL: "pasadas limpias", share: "Compartir tu progreso",
@@ -4900,7 +5012,7 @@ const pctTxt = (n, tot) => { if(!n) return "0%"; const p = 100*n/tot; return p <
       <div class="wkd" aria-label="${T12.last7(s.daysPlayed7)}">${s.last7.map(d => `<span class="${d.today ? "t" : ""}"><i class="${d.done ? "y" : ""}"></i>${d.today ? T12.today : T12.wd[new Date(d.t).getDay()]}</span>`).join("")}</div></div>`;
     /* seguir: récord y objetivo */
     const last = ALL.get(S0.cur) || EX[0], meta = $("#continue .rmeta");
-    if(meta){ const b = bestOf(last.id); meta.innerHTML = `<span class="mono">${last.code}</span> · ${HANDS[last.h].short} · ` + (b ? T12.recGoal(b, last.bpm[1]) : T12.noRec(last.bpm[1])); }
+    if(meta){ const b = bestOf(last.id); meta.innerHTML = `<span class="mono">${last.code}</span> · ${HANDS[last.h].short} · ` + (b ? T12.recGoal(b, last.bpm[1]) : T12.noRec(last.bpm[0], last.bpm[1])); }
     /* mejor avance / para reforzar */
     const bestH = s.best ? `<button class="tip12 ok" data-go="${s.best.e.id}"><span class="tl">${ICO12.up}${T12.best}</span><b></b><small><span class="mono">${s.best.e.code}</span> · ${T12.bestTxt(s.best.gain, s.best.e.bpm[1] - s.best.cur)}</small></button>`
       : `<div class="tip12 ok none"><span class="tl">${ICO12.up}${T12.best}</span><small>${T12.bestNone}</small></div>`;
@@ -4911,7 +5023,7 @@ const pctTxt = (n, tot) => { if(!n) return "0%"; const p = 100*n/tot; return p <
     if(s.best) nb[k++].textContent = s.best.e.name; if(s.weak) nb[k].textContent = s.weak.e.name;
     tips.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if(s.weak && b.dataset.go === s.weak.e.id && s.weak.kind === "tense") S0.bpm[b.dataset.go] = s.weak.bpm; select(b.dataset.go); show("practice"); });
     /* mapa */
-    map.innerHTML = `<div class="mh"><p class="lbl12">${T12.map}</p><span>${T12.touched(s.touched, ALL.size.toLocaleString(LOC12))}</span></div>` +
+    map.innerHTML = `<div class="mh"><p class="lbl12">${T12.map}</p><span>${T12.touched(s.touched, fmtN(ALL.size))}</span></div>` +
       s.map.map(m => `<button class="mrow12" data-h="${m.h}"><b><span class="dot" style="background:${m.h === "A" ? "linear-gradient(90deg,var(--acc-s) 0 50%,var(--acc-d) 50%)" : "var(--acc-" + m.h.toLowerCase() + ")"}"></span>${HANDS[m.h].short}</b>
         <span class="segs12">${m.br.map(x => `<span title="${esc12(x.name)} · ${x.n}/${x.tot}"><i style="width:${x.n ? Math.max(4, 100*x.n/x.tot) : 0}%;background:${x.c}"></i></span>`).join("")}</span>
         <span class="mono pc">${pctTxt(m.n, m.tot)}</span></button>`).join("");
@@ -5120,7 +5232,7 @@ async function drawShare(){
     font(600, 64, MO); txt(String(it.filter(i => i.q === 3).length), 560, yy, FG); font(400, 38); txt(T12.sClean, 560, yy + 56, MU);
   } else if(SHARE.tpl === "map"){
     eyebrow(T12.sMap, C.d, 380); font(600, 92); g.fillStyle = FG; wrap(`${pctTxt(s.touched, ALL.size)} ${T12.sExplored}`, 96, 500, W - 192, 104, 2);
-    font(500, 40, MO); txt(`${s.touched} / ${ALL.size.toLocaleString(LOC12)}`, 96, 590, FN);
+    font(500, 40, MO); txt(`${s.touched} / ${fmtN(ALL.size)}`, 96, 590, FN);
     s.map.forEach((m2, i) => { const y = 760 + i*300; font(600, 56); txt(HANDS[m2.h].short, 96, y, FG); font(600, 48, MO); txt(pctTxt(m2.n, m2.tot), W - 96, y, FG, "right");
       const k = m2.br.length, gw = 14, bw2 = (W - 192 - gw*(k-1))/k; m2.br.forEach((x, j) => { const bx = 96 + j*(bw2 + gw); rr(bx, y + 50, bw2, 40, 12, C.line); if(x.n) rr(bx, y + 50, Math.max(16, bw2*x.n/x.tot), 40, 12, x.c); });
       font(400, 34); txt(m2.br.map(x => x.name).slice(0, 3).join(" · ") + (m2.br.length > 3 ? " …" : ""), 96, y + 150, FN); });
@@ -5627,7 +5739,7 @@ const T15 = window.DS_LANG === "en" ? {
     c.querySelectorAll("[data-tpl16]").forEach(b => b.onclick = () => {
       if(typeof isPlus === "function" && !isPlus()){ openPlus(); return; }
       PS().tpl = b.dataset.tpl16; savePlan(); if(Session.plan){ Session.list = []; Session.plan = false; renderQueue(); } renderHome(); });
-    const meta = $("#hResume .rmeta"); if(meta){ const bst = bestOf(last.id); meta.innerHTML = `<span class="mono">${last.code}</span> · ${HANDS[last.h].short} · ` + (bst ? T12.recGoal(bst, last.bpm[1]) : T12.noRec(last.bpm[1])); }
+    const meta = $("#hResume .rmeta"); if(meta){ const bst = bestOf(last.id); meta.innerHTML = `<span class="mono">${last.code}</span> · ${HANDS[last.h].short} · ` + (bst ? T12.recGoal(bst, last.bpm[1]) : T12.noRec(last.bpm[0], last.bpm[1])); }
   };
   const _rp = renderPlan; renderPlan = function(){
     _rp(); const body = $("#planBody"); if(!body || PS().tpl === "libre") return;
@@ -6275,6 +6387,7 @@ const T22 = window.DS_LANG === "en" ? {
       if(bar % every === 0 && M.bpm < ex.bpm[1]){ M.bpm = Math.min(ex.bpm[1], M.bpm + Math.max(1, +$("#lInc").value || 2)); M.pendingBpm = M.bpm; }
     }
   };
+  const PB13 = new WeakMap();
   scheduler = function(){
     const ex = exById(S0.cur), n = ex.steps.length, br = breathOn(ex);
     while(M.next < M.ctx.currentTime + 0.12){
@@ -6290,11 +6403,14 @@ const T22 = window.DS_LANG === "en" ? {
         idx = M.p; const inf = ex.info[idx];
         if(inf.k === 0){
           const bc = M.beatCount++; ladder(ex, bc);
-          beatNo = br ? (M.lb22++) % 4 : bc % 4; click(M.next, beatNo === 0 ? "bar" : "beat");
+          /* v2.13: el acento cae al empezar el patrón. Si dura 1, 2, 4 u 8 tiempos se mantiene el compás de 4; si dura 3, 5, 6… solo se acentúa su primer tiempo */
+          let pb = PB13.get(ex); if(pb === undefined){ pb = ex.info.filter(x => x.k === 0).length; PB13.set(ex, pb); }
+          const cont = !br && pb > 0 && (4 % pb === 0 || pb % 4 === 0);
+          const lb = cont ? bc : M.lb22++; beatNo = lb % 4; click(M.next, (cont ? beatNo === 0 : lb === 0) ? "bar" : "beat");
         } else if($("#oSub").checked) click(M.next, "sub");
         dur = 60 / M.bpm / inf.sub;
         M.p = (M.p + 1) % n;
-        if(M.p === 0 && br){ M.br22 = 1; M.lb22 = 0; }
+        if(M.p === 0){ M.lb22 = 0; if(br) M.br22 = 1; }
       }
       M.queue.push({t: M.next, i: idx, beat: beatNo});
       M.next += dur; M.g++;
@@ -6745,8 +6861,15 @@ if("serviceWorker" in navigator){
   /* 3 · acceso siempre visible: botón «Biblioteca» en la barra de arriba, junto a la lupa */
   const openLib = () => { show("practice"); document.body.classList.add("libopen"); window.scrollTo(0, 0); };
   const tb = document.createElement("button"); tb.type = "button"; tb.className = "libtop10"; tb.id = "libTop";
-  tb.innerHTML = BOOK + `<span>${T.lib}</span>`; tb.title = T.all(ALL.size.toLocaleString(LOC)); tb.onclick = openLib;
+  tb.innerHTML = BOOK + `<span>${T.lib}</span>`; tb.title = T.all(fmtN(ALL.size)); tb.onclick = openLib;
   const gs = $("#gsOpen"); gs ? gs.before(tb) : $("header.top .brand").append(tb);
+}
+/* v2.13 · la biblioteca se pinta al hacerse visible */
+{
+  const flushList = () => { if(LIST_DIRTY && listVisible()) renderList(); };
+  new MutationObserver(flushList).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+  new MutationObserver(flushList).observe($("#practice"), {attributes: true, attributeFilter: ["hidden"]});
+  addEventListener("resize", flushList);
 }
 </script>
 </body>

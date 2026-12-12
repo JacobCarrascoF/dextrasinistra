@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.dextrasinistra.app",
+    "sha256_cert_fingerprints": [
+      "4D:5D:EF:B2:A9:6E:2C:AE:E7:DF:F7:AF:8F:E7:BF:48:85:FB:9F:81:5C:5B:E2:3A:94:EA:A1:5F:07:96:B7:F7"
+    ]
+  }
+}]
