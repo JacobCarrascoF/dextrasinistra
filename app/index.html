@@ -3734,6 +3734,35 @@ const ALL = new Map(); [DEX.EX, SIN.EX, AMB].forEach(a => a.forEach(e => ALL.set
   ALL.forEach(e => { if(e.h !== "A" || e.sub !== 6 || e.mixed || SKIP.includes(e.b)) return;
     const hs = ["D","S"].map(h => by.get(h + e.num)).filter(Boolean).map(x => x.bpm[1]);
     const hi = Math.min(e.bpm[1], ...hs); e.bpm = [Math.min(40, hi), hi]; }); })();
+/* v2.14 · Niveles por dificultad real. El número de cada ejercicio no cambia, así que el registro y los récords se conservan.
+   Los planes guiados y el personalizado siguen eligiendo con el nivel anterior (lvl0), para no cambiar un plan a medias.
+   Enclosures (antes todos en V):
+     III · tríadas con aproximación de dos notas (SD→IC, IC→SD, SC→IC, IC→SC, SD→ID, ID→SD)
+     IV  · tríadas alternando o con doble cromática; cuatriadas y escala con aproximación de dos notas
+     V   · cuatriadas y escala alternando o con doble cromática
+     En Ambas, un nivel más (máximo V).
+   Ambas · mapas (antes III–IV, un nivel por encima de cada mano): ahora el mismo nivel que la mano más exigente, salvo
+     I   · escala mayor (posiciones 1–6) y pentatónica, subida y bajada, alternate
+     II  · en mayor y pentatónica, también economy y los recorridos bajada y subida / solo subida / solo bajada */
+(function(){
+  const SIMPLE = new Set(["SD-IC","IC-SD","SC-IC","IC-SC","SD-ID","ID-SD"]);
+  const encBy = new Map(ENC.items.map(it => [it.num, it]));
+  const encLvl = it => it.ctx.pcs.length === 3 ? (SIMPLE.has(it.t.k) ? 3 : 4) : (SIMPLE.has(it.t.k) ? 4 : 5);
+  ALL.forEach(e => {
+    if(e.b !== "enc") return;
+    const it = encBy.get(e.num); if(!it) return;
+    e.lvl0 = e.lvl; e.lvl = e.h === "A" ? Math.min(5, encLvl(it) + 1) : encLvl(it);
+  });
+  const EASY = /^(Mayor|Pentatónica)\b/, RUN = / · (subida y bajada|bajada y subida|solo subida|solo bajada) · (alternate|economy)$/;
+  ALL.forEach(e => {
+    if(e.h !== "A" || e.b !== "map") return;
+    const d = ALL.get("D-" + e.num), s = ALL.get("S-" + e.num); if(!d || !s) return;
+    const m = Math.max(d.lvl, s.lvl); let L = m;
+    if(m <= 2 && EASY.test(e.name) && / · subida y bajada · alternate$/.test(e.name)) L = 1;
+    else if(m === 3 && EASY.test(e.name) && RUN.test(e.name)) L = 2;
+    if(L !== e.lvl){ e.lvl0 = e.lvl; e.lvl = L; }
+  });
+})();
 /* v2.13 · Nivel I: se empieza a unas 4 notas por segundo (semicorcheas a 60), para que la primera pasada salga limpia */
 ALL.forEach(e => { if(e.lvl !== 1 || e.mixed || !e.sub) return;
   const nps = e.bpm[0] * e.sub / 60; if(nps <= 4.5) return;
@@ -4198,7 +4227,7 @@ $("#listenBtn").onclick = () => L.playing ? listenStop() : listenStart();
 { const _show = show; show = function(v){ if(v !== "practice") listenStop(); _show(v); }; }
 
 /* ============ Ajustes, datos, acerca de y legal ============ */
-const APP_VER = "2.13";
+const APP_VER = "2.14";
 const PREF = Object.assign({theme:"auto", count:true, sub:false, wake:true}, LS.get("dys-prefs", {}));
 const savePrefs = () => LS.set("dys-prefs", PREF);
 function applyTheme(){
@@ -5452,7 +5481,7 @@ const ICO_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2
     /* variaciones: mismo movimiento (misma categoría) que el núcleo, nivel parecido, sin tocar los núcleos */
     const varOf = (name, k) => {
       const e = byName(name); if(!e) return null;
-      const pool = H.EX.filter(x => x.cat === e.cat && x.b === e.b && Math.abs(x.lvl - e.lvl) <= 1 && !uniq.includes(x.name_es || x.name) && x.id !== e.id && !(x.b === "tab"));
+      const pool = H.EX.filter(x => x.cat === e.cat && x.b === e.b && Math.abs((x.lvl0 ?? x.lvl) - (e.lvl0 ?? e.lvl)) <= 1 && !uniq.includes(x.name_es || x.name) && x.id !== e.id && !(x.b === "tab"));
       return pool.length ? (pool[k % pool.length].name_es || pool[k % pool.length].name) : null;
     };
     const phases = [];
@@ -5506,7 +5535,7 @@ const ICO_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2
     out.push(...rest);
     let aid = null;
     for(const b of out){ const e = ALL.get(b[0]); if(e.h === "D" && ALL.has("A-" + e.num)){ aid = "A-" + e.num; break; } }
-    if(!aid){ const pool = HANDS.A.EX.filter(e => e.lvl === lvA[k]); if(pool.length) aid = pool[((phi * 3 + "ABC".indexOf(tk)) * 37) % pool.length].id; }
+    if(!aid){ const pool = HANDS.A.EX.filter(e => (e.lvl0 ?? e.lvl) === lvA[k]); if(pool.length) aid = pool[((phi * 3 + "ABC".indexOf(tk)) * 37) % pool.length].id; }
     const amin = aid ? Math.max(3, Math.round(target * .1)) : 0;
     const raw = out.reduce((a, b) => a + b[1], 0), sc = (target - amin) / raw;
     const res = out.map(([id, m, t]) => [id, Math.max(2, Math.round(m * sc)), t]);
@@ -6191,8 +6220,8 @@ const T21 = window.DS_LANG === "en" ? {
   /* ejercicios de una lista de ramas en los niveles pedidos; si no hay, los del nivel más cercano */
   function pool(keys, lvls){
     const all = keys.flatMap(k => byBranch()[k] || []);
-    let p = all.filter(e => lvls.includes(e.lvl));
-    if(!p.length && all.length){ const near = all.map(e => e.lvl).sort((a, b) => Math.min(...lvls.map(l => Math.abs(a - l))) - Math.min(...lvls.map(l => Math.abs(b - l))))[0]; p = all.filter(e => e.lvl === near); }
+    let p = all.filter(e => lvls.includes(e.lvl0 ?? e.lvl));
+    if(!p.length && all.length){ const near = all.map(e => e.lvl0 ?? e.lvl).sort((a, b) => Math.min(...lvls.map(l => Math.abs(a - l))) - Math.min(...lvls.map(l => Math.abs(b - l))))[0]; p = all.filter(e => (e.lvl0 ?? e.lvl) === near); }
     return p;
   }
   function build21(spec){
